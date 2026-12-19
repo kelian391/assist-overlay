@@ -45,6 +45,7 @@ object EdgeTab {
     private var params: WindowManager.LayoutParams? = null
     private var watch: Job? = null
     private var hideLabel: Job? = null
+    private var owner: OverlayOwner? = null
 
     fun allowed(context: Context) = Settings.canDrawOverlays(context)
 
@@ -97,9 +98,9 @@ object EdgeTab {
         }
         val ringView = View(app).apply { background = ring; visibility = View.GONE }
         val iconBox = FrameLayout(app).apply {
-            addView(spinner, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER))
+            
             addView(ringView, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER))
-            addView(icon, FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+            addView(novaMini(app), FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER))
         }
         val label = TextView(app).apply {
             setTextColor(onSurface)
@@ -127,6 +128,7 @@ object EdgeTab {
         }
         arrange(left)
 
+        owner = OverlayOwner().also { it.attachTo(tab) }
         val screen = wm.currentWindowMetrics.bounds
         val p = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -271,6 +273,7 @@ object EdgeTab {
         CloseTarget.remove()
         watch?.cancel(); watch = null
         hideLabel?.cancel(); hideLabel = null
+        owner?.destroy(); owner = null
         val v = root ?: return
         root = null
         params = null

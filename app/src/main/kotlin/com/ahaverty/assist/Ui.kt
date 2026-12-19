@@ -400,7 +400,7 @@ fun AssistPanel(
 }
 
 @Composable
-private fun Header(
+private fun HeaderBase(
     state: UiState,
     modifier: Modifier,
     onClose: () -> Unit,
@@ -1052,5 +1052,35 @@ private fun AttachmentChip(a: Attachment, onToggle: () -> Unit, onDrop: () -> Un
             modifier = Modifier.weight(1f, fill = false),
         )
         IconButton(onClick = onDrop) { Icon(Icons.Filled.Close, contentDescription = "Retirer", modifier = Modifier.size(18.dp)) }
+    }
+}
+
+
+/** Nova's stage above the usual header: the robot, and the planets of what it is doing. */
+@Composable
+private fun Header(
+    state: UiState,
+    modifier: Modifier,
+    onClose: () -> Unit,
+    onNew: () -> Unit,
+    onOpenClaude: () -> Unit,
+    onToggleSpeak: () -> Unit,
+    onToggleMicOnOpen: () -> Unit,
+    onToggleFollowUps: () -> Unit,
+    onHistory: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    Column {
+        NovaStage(
+            phase = state.phase,
+            level = state.level,
+            showWhenEmpty = state.messages.isEmpty() && !state.showHistory,
+            hidden = state.showHistory,
+        )
+        HeaderBase(
+            state = state, modifier = modifier, onClose = onClose, onNew = onNew, onOpenClaude = onOpenClaude,
+            onToggleSpeak = onToggleSpeak, onToggleMicOnOpen = onToggleMicOnOpen, onToggleFollowUps = onToggleFollowUps,
+            onHistory = onHistory, onOpenUrl = onOpenUrl,
+        )
     }
 }

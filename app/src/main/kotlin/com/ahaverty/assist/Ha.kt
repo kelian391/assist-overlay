@@ -78,8 +78,19 @@ class Ha(private val auth: Auth) {
                         val ev = msg.optJSONObject("event") ?: return
                         val data = ev.optJSONObject("data")
                         when (ev.optString("type")) {
-                            "intent-progress" -> data?.optJSONObject("chat_log_delta")?.optString("content", "")
-                                ?.takeIf { it.isNotEmpty() }?.let { trySend(PipeEvent.Delta(it)) }
+                            "intent-progress" -> {
+                                val delta = data?.optJSONObject("chat_log_delta")
+                                delta?.optString("content", "")?.takeIf { it.isNotEmpty() }?.let {
+                                    NovaFx.scan(it)
+                                    trySend(PipeEvent.Delta(it))
+                                }
+                                delta?.optJSONArray("tool_calls")?.let { calls ->
+                                    for (i in 0 until calls.length()) {
+                                        val c = calls.optJSONObject(i) ?: continue
+                                        NovaFx.tool(c.optString("tool_name"), c.optJSONObject("tool_args")?.toString().orEmpty())
+                                    }
+                                }
+                            }
                             "intent-end" -> {
                                 val out = data?.optJSONObject("intent_output")
                                 val speech = out?.optJSONObject("response")?.optJSONObject("speech")
