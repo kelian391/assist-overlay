@@ -1,23 +1,27 @@
 package com.ahaverty.assist
 
 /**
- * Telling Alan talking over a reply from the reply's own voice coming back through the mic. The recognizer
- * rarely hears the TTS word for word: "dataset" comes back as "data set", "CamAPS FX" as "cam apsfx",
- * "96.7" as "ninety six point seven". Matching whole words alone counted those as new words, so the
- * echo stopped the reply and was sent as a question. Here a heard word also counts as the reply's own
- * when it is part of a reply word (or several run together), one letter off one, or a number word.
+ * Distinguer l'utilisateur qui parle par-dessus une réponse de la voix de la réponse elle-même qui revient
+ * dans le micro. Le moteur de reconnaissance entend rarement la synthèse mot pour mot : « CamAPS FX » peut
+ * revenir en « cam apsfx », « 96,7 » en « quatre-vingt-seize virgule sept ». Compter seulement les mots entiers
+ * prenait ces écarts pour de nouveaux mots, donc l'écho arrêtait la réponse et partait comme une question.
+ * Ici, un mot entendu compte aussi comme appartenant à la réponse s'il fait partie d'un mot de la réponse
+ * (ou de plusieurs collés), s'il en diffère d'une lettre, ou s'il s'agit d'un nombre dit en toutes lettres.
  */
 object Echo {
-    private val STARTERS = setOf("stop", "wait", "friday", "cancel", "hang", "hold")
+    private val STARTERS = setOf(
+        "stop", "stoppe", "arrête", "arrete", "arrêtez", "attends", "attendez", "annule", "annuler", "pause",
+        "nova", "wait", "cancel",
+    )
     private val NUMBERS = setOf(
-        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty",
-        "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "point", "percent", "and",
+        "zéro", "zero", "un", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze",
+        "douze", "treize", "quatorze", "quinze", "seize", "vingt", "trente", "quarante", "cinquante", "soixante",
+        "septante", "huitante", "nonante", "cent", "cents", "mille", "virgule", "point", "pour", "et",
     )
 
-    private fun words(s: String) = s.lowercase().split(Regex("[^a-z0-9']+")).filter { it.length > 1 }
+    private fun words(s: String) = s.lowercase().split(Regex("[^\\p{L}\\p{N}']+")).filter { it.length > 1 }
 
-    /** True when [heard] (live words during the reply) is Alan, not [spoken] (the reply's speakable text). */
+    /** Vrai quand [heard] (mots entendus pendant la réponse) vient de l'utilisateur, pas de [spoken] (le texte lu de la réponse). */
     fun isInterruption(heard: String, spoken: String): Boolean {
         val words = words(heard)
         if (words.isEmpty()) return false
@@ -35,13 +39,14 @@ object Echo {
     }
 
     /**
-     * The whole of what was heard after talk-over stopped the reply was the reply's own voice: a few echoed
-     * words can pass for Alan, the full sentence rarely does. A "stop" anywhere in it is still Alan.
+     * Tout ce qui a été entendu après l'arrêt de la réponse par une interruption était la voix de la réponse
+     * elle-même : quelques mots d'écho peuvent passer pour l'utilisateur, la phrase entière rarement.
+     * Un « stop » n'importe où reste l'utilisateur.
      */
     fun isEcho(heard: String, spoken: String): Boolean =
         words(heard).none { it in STARTERS } && !isInterruption(heard, spoken)
 
-    /** One letter added, dropped or changed ("adults" / "adult", "colour" / "color"). */
+    /** Une lettre ajoutée, retirée ou changée (« adulte » / « adultes », « couleur » / « couleurs »). */
     private fun nearlySame(a: String, b: String): Boolean {
         if (kotlin.math.abs(a.length - b.length) > 1) return false
         var i = 0
