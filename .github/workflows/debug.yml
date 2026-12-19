@@ -1,0 +1,46 @@
+name: Debug APK
+
+# APK de test signé avec la clé debug : aucun secret requis. Lancé à la main ou à chaque push sur une branche feat/*.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['feat/**']
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: NDK and CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ndk-27.2-${{ hashFiles('app/src/main/cpp/**', '.gitmodules') }}
+          restore-keys: ndk-27.2-
+          max-size: 500M
+
+      - name: Debug build
+        run: ./gradlew assembleDebug --console=plain
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v5
+        with:
+          name: assist-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
