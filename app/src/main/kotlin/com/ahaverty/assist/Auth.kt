@@ -13,7 +13,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-class NotLoggedIn : Exception("Not signed in to Home Assistant")
+class NotLoggedIn : Exception("Non connecté à Home Assistant")
 
 /** Home Assistant OAuth tokens (refresh token kept in app-private prefs) and which URL reaches HA. */
 class Auth(context: Context) {
@@ -111,8 +111,8 @@ class Auth(context: Context) {
     private suspend fun token(base: String, body: FormBody): JSONObject = withContext(Dispatchers.IO) {
         http.newCall(Request.Builder().url("$base/auth/token").post(body).build()).execute().use { resp ->
             val text = resp.body?.string().orEmpty()
-            if (resp.code in 400..499) throw TokenRejected("HA refused the token request (${resp.code}): $text")
-            if (!resp.isSuccessful) throw IOException("HA token request failed (${resp.code})")
+            if (resp.code in 400..499) throw TokenRejected("Home Assistant a refusé la demande de jeton (${resp.code}) : $text")
+            if (!resp.isSuccessful) throw IOException("La demande de jeton à Home Assistant a échoué (${resp.code})")
             JSONObject(text)
         }
     }

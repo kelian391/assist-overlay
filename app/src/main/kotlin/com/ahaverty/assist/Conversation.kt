@@ -209,8 +209,8 @@ class Conversation(private val app: Context, private val ha: Ha) {
         // The keyboard only comes up when Alan taps the box: a box left focused by the last typed question would bring it back on every open.
         _state.update { it.copy(blurInput = it.blurInput + 1) }
         when {
-            !App.auth.loggedIn -> notice("Open the Assist app and sign in to Home Assistant first.")
-            !hasMic() -> notice("Open the Assist app to allow the microphone.")
+            !App.auth.loggedIn -> notice("Ouvre d'abord l'application Assist et connecte-toi à Home Assistant.")
+            !hasMic() -> notice("Ouvre l'application Assist pour autoriser le micro.")
             _state.value.attachment?.shared == true -> Unit // something was shared in: let Alan ask about it
             _state.value.phase != Phase.Idle -> Unit
             // Back from the edge tab: Alan put the chat aside on purpose, so the mic waits for him.
@@ -349,7 +349,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
     }
 
     /** The screenshot button when Android passed no screen (a secure app, or screen text off): say so rather than hide it. */
-    fun noScreen() = notice("Android didn't pass this screen. Check \"Use text from screen\" is on, and some apps block it.")
+    fun noScreen() = notice("Android n'a pas transmis cet écran. Vérifie que « Utiliser le texte à l'écran » est activé ; certaines applications le bloquent.")
 
     fun share(label: String, text: String) {
         _state.update { it.copy(attachment = Attachment(label, text, shared = true, on = true)) }
@@ -390,13 +390,13 @@ class Conversation(private val app: Context, private val ha: Ha) {
     suspend fun addPhotos(uris: List<Uri>) {
         for (uri in uris) {
             if (_state.value.photos.size >= Photos.MAX_PER_QUESTION) {
-                notice("Up to ${Photos.MAX_PER_QUESTION} photos at a time")
+                notice("${Photos.MAX_PER_QUESTION} photos maximum à la fois")
                 break
             }
             val file = runCatching { Photos.prepare(app, uri) }.getOrNull()
             val thumb = file?.let { withContext(Dispatchers.IO) { Photos.thumb(it) } }
             if (file == null || thumb == null) {
-                notice("Couldn't read one of the photos")
+                notice("Impossible de lire une des photos")
                 continue
             }
             _state.update { it.copy(photos = it.photos + Photo(file, thumb)) }
@@ -622,7 +622,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
         }
         stopListening()
         stopAudio()
-        if (!hasMic()) return notice("Open the Assist app to allow the microphone.")
+        if (!hasMic()) return notice("Ouvre l'application Assist pour autoriser le micro.")
         listenStarted = System.currentTimeMillis()
         _state.update { it.copy(phase = Phase.Listening, partial = carry, notice = null, holding = true, transcribing = false) }
         if (carryingOn || carry.isNotEmpty()) feedback.tick() else feedback.listening()
@@ -691,7 +691,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
     private fun listen() {
         trace("listen: quiet=$quietOpen aside=$asideTurn visible=$visible phase=${_state.value.phase} from ${caller()}")
         carry = ""
-        if (!hasMic()) return notice("Open the Assist app to allow the microphone.")
+        if (!hasMic()) return notice("Ouvre l'application Assist pour autoriser le micro.")
         stopAudio()
         bargeIn = false
         listenStarted = System.currentTimeMillis()
@@ -756,7 +756,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
         // A few words can pass for talk-over; the whole sentence being the reply's own voice means it was the echo.
         val echo = interrupted && said != null && Echo.isEcho(said, lastSpoken())
         interrupted = false
-        if (echo) return notice("That was my own voice, so I didn't send it.").also { sendQueued() }
+        if (echo) return notice("C'était ma propre voix, je ne l'ai donc pas envoyé.").also { sendQueued() }
         if (said != null) feedback.heard() else feedback.nothing()
         when {
             said != null -> send(said, spoken = true)
@@ -848,12 +848,12 @@ class Conversation(private val app: Context, private val ha: Ha) {
                     }
                 }
             } catch (e: NotLoggedIn) {
-                edit(replyId) { it.copy(text = "Not signed in. Open the Assist app to sign in to Home Assistant.", error = true) }
+                edit(replyId) { it.copy(text = "Non connecté. Ouvre l'application Assist pour te connecter à Home Assistant.", error = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 val why = e.message ?: e.javaClass.simpleName
-                edit(replyId) { it.copy(text = (it.text.trimEnd() + "\n\nCouldn't reach Home Assistant ($why).").trim(), error = true) }
+                edit(replyId) { it.copy(text = (it.text.trimEnd() + "\n\nImpossible de joindre Home Assistant ($why).").trim(), error = true) }
             } finally {
                 ids.forEach(::forgetPhoto)
                 speaker?.end()
@@ -904,7 +904,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
     fun confirmByUnlock(then: String): PhoneActions.Result {
         if (!app.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
             main.post { sendConfirmed(then) }
-            return PhoneActions.Result(true, "Phone unlocked, confirming")
+            return PhoneActions.Result(true, "Téléphone déverrouillé, confirmation en cours")
         }
         pendingConfirm = then
         watchUserPresent()
@@ -915,7 +915,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
         // The panel sits above the unlock screen (Alan had to swipe it away), so it steps aside; unlockFinished brings it back.
         if (visible) main.postDelayed({ onLeave?.invoke() }, 250)
         // Even if the unlock screen didn't come up, unlocking the phone the normal way still confirms.
-        return PhoneActions.Result(true, "Unlock your phone to confirm")
+        return PhoneActions.Result(true, "Déverrouille ton téléphone pour confirmer")
     }
 
     /**
@@ -925,7 +925,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
     fun unlockFinished(ok: Boolean) {
         val then = pendingConfirm ?: return
         if (!ok) {
-            notice("Unlock your phone within 2 minutes to confirm")
+            notice("Déverrouille ton téléphone dans les 2 minutes pour confirmer")
             return
         }
         pendingConfirm = null
@@ -1036,11 +1036,11 @@ class Conversation(private val app: Context, private val ha: Ha) {
             .setPackage(Config.CLAUDE_PACKAGE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (share.resolveActivity(context.packageManager) != null) {
-            return runCatching { context.startActivity(share); null }.getOrElse { "Couldn't open Claude: ${it.message}" }
+            return runCatching { context.startActivity(share); null }.getOrElse { "Impossible d'ouvrir Claude: ${it.message}" }
         }
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Conversation", text))
         val launch = context.packageManager.getLaunchIntentForPackage(Config.CLAUDE_PACKAGE)
-            ?: return "Claude isn't installed. The conversation is on the clipboard."
+            ?: return "Claude n'est pas installé. La conversation est dans le presse-papiers."
         context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return null
     }
@@ -1051,9 +1051,9 @@ class Conversation(private val app: Context, private val ha: Ha) {
         if (app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val last = _state.value.messages.lastOrNull { !it.fromUser && it.text.isNotBlank() }
         val body = when {
-            busy -> "Still working on it…"
-            last != null -> speakable(last.text).lines().lastOrNull { it.isNotBlank() } ?: "Tap to see the reply"
-            else -> "Tap to go back to the conversation"
+            busy -> "Toujours en cours…"
+            last != null -> speakable(last.text).lines().lastOrNull { it.isNotBlank() } ?: "Touche pour voir la réponse"
+            else -> "Touche pour revenir à la conversation"
         }
         val tap = PendingIntent.getBroadcast(
             app, 0, Intent(app, ReopenReceiver::class.java),
@@ -1061,7 +1061,7 @@ class Conversation(private val app: Context, private val ha: Ha) {
         )
         val n = Notification.Builder(app, if (alert) Config.CHANNEL_ANSWERS else Config.CHANNEL_REOPEN)
             .setSmallIcon(R.drawable.ic_launcher_fg)
-            .setContentTitle(if (alert) "${Setup.assistantName} answered" else Setup.assistantName)
+            .setContentTitle(if (alert) "${Setup.assistantName} a répondu" else Setup.assistantName)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(tap)

@@ -423,28 +423,28 @@ private fun Header(
             // The title opens the less used options (recent chats, Claude, spoken replies) so the header stays clear.
             var menu by remember { mutableStateOf(false) }
             if (state.showHistory) {
-                Text("Recent chats", style = MaterialTheme.typography.titleMedium)
+                Text("Discussions récentes", style = MaterialTheme.typography.titleMedium)
             } else Box {
                 Row(
                     Modifier.clip(RoundedCornerShape(8.dp)).clickable { menu = true }.padding(end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(Setup.assistantName, style = MaterialTheme.typography.titleMedium)
-                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "More options")
+                    Icon(Icons.Filled.ArrowDropDown, contentDescription = "Plus d'options")
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Recent chats") },
+                        text = { Text("Discussions récentes") },
                         leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },
                         onClick = { menu = false; onHistory() },
                     )
                     if (state.messages.isNotEmpty()) DropdownMenuItem(
-                        text = { Text("Continue in Claude") },
+                        text = { Text("Continuer dans Claude") },
                         leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
                         onClick = { menu = false; onOpenClaude() },
                     )
                     DropdownMenuItem(
-                        text = { Text(if (state.speakReplies) "Mute spoken replies" else "Speak replies") },
+                        text = { Text(if (state.speakReplies) "Couper les réponses vocales" else "Lire les réponses à voix haute") },
                         leadingIcon = {
                             Icon(if (state.speakReplies) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
                         },
@@ -452,12 +452,12 @@ private fun Header(
                     )
                     // For the TV on, or out and about: open quietly and only listen when the mic is tapped.
                     DropdownMenuItem(
-                        text = { Text(if (state.micOnOpen) "Don't listen on open" else "Listen on open") },
+                        text = { Text(if (state.micOnOpen) "Ne pas écouter à l'ouverture" else "Écouter à l'ouverture") },
                         leadingIcon = { Icon(if (state.micOnOpen) Icons.Filled.Keyboard else Icons.Filled.Mic, contentDescription = null) },
                         onClick = { menu = false; onToggleMicOnOpen() },
                     )
                     DropdownMenuItem(
-                        text = { Text(if (state.followUps) "Don't listen again after replies" else "Listen again after replies") },
+                        text = { Text(if (state.followUps) "Ne pas réécouter après les réponses" else "Réécouter après les réponses") },
                         leadingIcon = {
                             Icon(if (state.followUps) Icons.Filled.VoiceOverOff else Icons.Filled.RecordVoiceOver, contentDescription = null)
                         },
@@ -467,13 +467,13 @@ private fun Header(
             }
             val status = when (state.phase) {
                 Phase.Listening -> when {
-                    state.transcribing -> "Got it, sending…"
-                    state.stopsIn != null -> "Stopping in ${state.stopsIn} s, finish up…"
-                    state.holding -> "Listening until you let go…"
-                    else -> "Listening…"
+                    state.transcribing -> "C'est noté, j'envoie…"
+                    state.stopsIn != null -> "Arrêt dans ${state.stopsIn} s, termine ta phrase…"
+                    state.holding -> "J'écoute jusqu'à ce que tu relâches…"
+                    else -> "J'écoute…"
                 }
-                Phase.Thinking -> "Thinking…"
-                Phase.Speaking -> "Speaking"
+                Phase.Thinking -> "Je réfléchis…"
+                Phase.Speaking -> "Je réponds"
                 Phase.Idle -> null
             }
             AnimatedVisibility(status != null) {
@@ -483,14 +483,14 @@ private fun Header(
         if (mealLog && !state.showHistory) IconButton(onClick = {
             val said = state.messages.lastOrNull { it.fromUser }?.text?.take(500)
             onOpenUrl("meallog://plan" + (said?.let { "?text=" + android.net.Uri.encode(it) } ?: ""))
-        }) { Icon(Icons.Filled.Restaurant, contentDescription = "Plan a meal in Meal Log") }
+        }) { Icon(Icons.Filled.Restaurant, contentDescription = "Planifier un repas dans Meal Log") }
         if (state.showHistory) IconButton(onClick = onHistory) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to the chat")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour à la discussion")
         }
         if (state.messages.isNotEmpty() && !state.showHistory) {
-            IconButton(onClick = onNew) { Icon(Icons.Filled.EditNote, contentDescription = "New chat") }
+            IconButton(onClick = onNew) { Icon(Icons.Filled.EditNote, contentDescription = "Nouvelle discussion") }
         }
-        IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close") }
+        IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Fermer") }
     }
 }
 
@@ -518,7 +518,7 @@ private fun Messages(
         if (state.messages.isEmpty() && state.partial.isEmpty()) {
             item {
                 Text(
-                    if (state.phase == Phase.Listening) "Go ahead, I'm listening" else Setup.userName.let { if (it.isEmpty()) "Hi. What can I do?" else "Hi $it. What can I do?" },
+                    if (state.phase == Phase.Listening) "Vas-y, je t'écoute" else Setup.userName.let { if (it.isEmpty()) "Bonjour. Que puis-je faire ?" else "Bonjour $it. Que puis-je faire ?" },
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
@@ -532,7 +532,7 @@ private fun Messages(
                     UserBubble(m.text, screen = m.screen, photos = m.photos)
                     // Misheard? Back into the text box to fix (and taken back if no answer has started).
                     if (m.id == lastQuestion && m.text.isNotBlank() && state.phase != Phase.Listening) {
-                        BubbleActions { BubbleAction("Edit", Icons.Filled.Edit, onEditLast) }
+                        BubbleActions { BubbleAction("Modifier", Icons.Filled.Edit, onEditLast) }
                     }
                 }
             } else Reply(m, onOpenUrl)
@@ -546,7 +546,7 @@ private fun Messages(
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
                     UserBubble(q, live = true)
                     Text(
-                        "Sends when ${Setup.assistantName} has answered",
+                        "Envoyé quand ${Setup.assistantName} aura répondu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp, end = 6.dp),
@@ -558,8 +558,8 @@ private fun Messages(
         if (state.phase == Phase.Listening && !state.holding) {
             item(key = "heard-actions") {
                 BubbleActions {
-                    BubbleAction("Cancel", Icons.Filled.Close, onCancelHeard)
-                    if (state.partial.isNotBlank()) BubbleAction("Edit", Icons.Filled.Edit, onEditHeard)
+                    BubbleAction("Annuler", Icons.Filled.Close, onCancelHeard)
+                    if (state.partial.isNotBlank()) BubbleAction("Modifier", Icons.Filled.Edit, onEditHeard)
                 }
             }
         }
@@ -602,7 +602,7 @@ private fun UserBubble(text: String, live: Boolean = false, screen: String? = nu
         if (screen != null) Row(Modifier.padding(top = 3.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Screenshot, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(4.dp))
-            Text("with your screen in $screen", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("avec ton écran dans $screen", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -730,9 +730,9 @@ private fun InputRow(
             placeholder = {
                 Text(
                     when {
-                        state.photos.isNotEmpty() -> "What about ${if (state.photos.size == 1) "it" else "them"}?"
-                        screen?.on == true -> "Ask about this screen"
-                        else -> "Ask ${Setup.assistantName}"
+                        state.photos.isNotEmpty() -> "Une question sur ${if (state.photos.size == 1) "cette photo" else "ces photos"} ?"
+                        screen?.on == true -> "Pose une question sur cet écran"
+                        else -> "Demande à ${Setup.assistantName}"
                     },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -759,7 +759,7 @@ private fun InputRow(
         Spacer(Modifier.width(10.dp))
         if (typed.isNotBlank()) {
             FilledIconButton(onClick = { convo.sendTyped(typed); field = TextFieldValue("") }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Envoyer")
             }
         } else {
             MicButton(state, micDown, onClick = convo::micPressed, onHoldStart = convo::holdStart, onHoldEnd = convo::holdEnd)
@@ -830,9 +830,9 @@ private fun MicButton(state: UiState, micDown: androidx.compose.runtime.MutableS
                     else -> Icons.Filled.Mic
                 },
                 contentDescription = when (state.phase) {
-                    Phase.Listening -> "Done talking"
-                    Phase.Speaking -> "Stop speaking and listen"
-                    else -> "Talk, or hold to talk until you let go"
+                    Phase.Listening -> "J'ai fini de parler"
+                    Phase.Speaking -> "Arrêter la lecture et écouter"
+                    else -> "Parler, ou maintenir pour parler jusqu'au relâchement"
                 },
             )
             }
@@ -885,14 +885,14 @@ private fun ScreenButton(a: Attachment, onGrab: (LayoutCoordinates) -> Unit, onD
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 coords?.let(onGrab)
             }) {
-                Icon(Icons.Filled.Screenshot, contentDescription = "Ask about what's on screen (${a.label})", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.Screenshot, contentDescription = "Poser une question sur l'écran (${a.label})", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             // Fades in as the flying screenshot lands on it.
             val shown = remember { Animatable(0f) }
             LaunchedEffect(Unit) { shown.animateTo(1f, tween(120, delayMillis = 430)) }
             val img = remember(a.shot) { a.shot?.asImageBitmap() }
-            val label = "Screen of ${a.label} goes with your question. Tap to remove"
+            val label = "L'écran de ${a.label} accompagne ta question. Touche pour le retirer"
             Box(
                 Modifier.size(width = 26.dp, height = 38.dp)
                     .graphicsLayer { alpha = shown.value }
@@ -915,7 +915,7 @@ private fun PhotoButton(onPick: (camera: Boolean) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = "Add photos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = "Ajouter des photos", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -924,7 +924,7 @@ private fun PhotoButton(onPick: (camera: Boolean) -> Unit) {
                 onClick = { open = false; onPick(false) },
             )
             DropdownMenuItem(
-                text = { Text("Camera") },
+                text = { Text("Appareil photo") },
                 leadingIcon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null) },
                 onClick = { open = false; onPick(true) },
             )
@@ -949,10 +949,10 @@ private fun PhotoStrip(photos: List<Photo>, onRemove: (Photo) -> Unit) {
                     .clickable { onRemove(p) },
                 contentAlignment = Alignment.Center,
             ) {
-                Image(img, contentDescription = "Photo going with your question. Tap to remove", contentScale = ContentScale.Crop,
+                Image(img, contentDescription = "Photo jointe à ta question. Touche pour la retirer", contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (p.id == null && !p.failed) 0.55f else 1f })
                 when {
-                    p.failed -> Icon(Icons.Filled.ErrorOutline, contentDescription = "Didn't upload, will try again", tint = MaterialTheme.colorScheme.error)
+                    p.failed -> Icon(Icons.Filled.ErrorOutline, contentDescription = "Envoi échoué, nouvel essai prévu", tint = MaterialTheme.colorScheme.error)
                     p.id == null -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
                 }
                 Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White,
@@ -971,7 +971,7 @@ private fun SentPhotos(paths: List<String>) {
     ) {
         items(paths) { path ->
             val thumb = remember(path) { Photos.thumb(java.io.File(path), edge = 160)?.asImageBitmap() }
-            if (thumb != null) Image(thumb, contentDescription = "Photo you sent", contentScale = ContentScale.Crop,
+            if (thumb != null) Image(thumb, contentDescription = "Photo envoyée", contentScale = ContentScale.Crop,
                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)))
         }
     }
@@ -981,7 +981,7 @@ private fun SentPhotos(paths: List<String>) {
 @Composable
 private fun NoScreenButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(Icons.Filled.Screenshot, contentDescription = "Screen not available", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f))
+        Icon(Icons.Filled.Screenshot, contentDescription = "Écran non disponible", tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f))
     }
 }
 
@@ -989,7 +989,7 @@ private fun NoScreenButton(onClick: () -> Unit) {
 private fun HistoryList(chats: List<SavedChat>, onOpen: (SavedChat) -> Unit, onDelete: (SavedChat) -> Unit, modifier: Modifier = Modifier) {
     if (chats.isEmpty()) {
         Text(
-            "No saved chats yet. Each conversation is kept here for ${History.DAYS} days.",
+            "Aucune discussion enregistrée. Chaque conversation est conservée ici ${History.DAYS} jours.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(20.dp),
@@ -1013,7 +1013,7 @@ private fun HistoryList(chats: List<SavedChat>, onOpen: (SavedChat) -> Unit, onD
                     )
                 }
                 IconButton(onClick = { onDelete(c) }) {
-                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Supprimer", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -1023,11 +1023,11 @@ private fun HistoryList(chats: List<SavedChat>, onOpen: (SavedChat) -> Unit, onD
 private fun ago(t: Long): String {
     val mins = (System.currentTimeMillis() - t) / 60_000
     return when {
-        mins < 1 -> "just now"
-        mins < 60 -> "${mins}m ago"
-        mins < 24 * 60 -> "${mins / 60}h ago"
-        mins < 48 * 60 -> "yesterday"
-        else -> java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.UK).format(java.util.Date(t))
+        mins < 1 -> "à l'instant"
+        mins < 60 -> "il y a ${mins} min"
+        mins < 24 * 60 -> "il y a ${mins / 60} h"
+        mins < 48 * 60 -> "hier"
+        else -> java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.FRANCE).format(java.util.Date(t))
     }
 }
 
@@ -1043,7 +1043,7 @@ private fun AttachmentChip(a: Attachment, onToggle: () -> Unit, onDrop: () -> Un
             onClick = onToggle,
             label = {
                 Text(
-                    if (a.shared) "Shared from ${a.label}" else if (a.on) "Sending screen: ${a.label}" else "Use screen: ${a.label}",
+                    if (a.shared) "Partagé depuis ${a.label}" else if (a.on) "Écran envoyé : ${a.label}" else "Utiliser l'écran : ${a.label}",
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1051,6 +1051,6 @@ private fun AttachmentChip(a: Attachment, onToggle: () -> Unit, onDrop: () -> Un
             leadingIcon = { Icon(if (a.shared) Icons.Filled.Share else Icons.Filled.Smartphone, contentDescription = null, modifier = Modifier.size(18.dp)) },
             modifier = Modifier.weight(1f, fill = false),
         )
-        IconButton(onClick = onDrop) { Icon(Icons.Filled.Close, contentDescription = "Remove", modifier = Modifier.size(18.dp)) }
+        IconButton(onClick = onDrop) { Icon(Icons.Filled.Close, contentDescription = "Retirer", modifier = Modifier.size(18.dp)) }
     }
 }

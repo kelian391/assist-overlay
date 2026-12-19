@@ -87,14 +87,14 @@ class App : Application() {
         ha = Ha(auth)
         convo = Conversation(this, ha)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(Config.CHANNEL_REOPEN, "Recent conversation", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Tap to go back to the last conversation"
+            NotificationChannel(Config.CHANNEL_REOPEN, "Conversation récente", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Touche pour revenir à la dernière conversation"
                 setShowBadge(false)
             },
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(Config.CHANNEL_ANSWERS, "Answers that took a while", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "When a slow answer arrives after you left the panel"
+            NotificationChannel(Config.CHANNEL_ANSWERS, "Réponses qui ont pris du temps", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Quand une réponse lente arrive après ta sortie du panneau"
             },
         )
     }

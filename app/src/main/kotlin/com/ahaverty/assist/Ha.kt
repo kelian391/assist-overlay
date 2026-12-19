@@ -52,7 +52,7 @@ class Ha(private val auth: Auth) {
                 when (msg.optString("type")) {
                     "auth_required" -> webSocket.send(JSONObject().put("type", "auth").put("access_token", token).toString())
                     "auth_invalid" -> {
-                        trySend(PipeEvent.Failed("Home Assistant rejected the sign-in. Open the Assist app to sign in again."))
+                        trySend(PipeEvent.Failed("Home Assistant a refusé la connexion. Ouvre l'application Assist pour te reconnecter."))
                         webSocket.close(1000, null)
                         close()
                     }
@@ -69,7 +69,7 @@ class Ha(private val auth: Auth) {
                         webSocket.send(run.toString())
                     }
                     "result" -> if (!msg.optBoolean("success", true)) {
-                        val err = msg.optJSONObject("error")?.optString("message") ?: "Pipeline failed to start"
+                        val err = msg.optJSONObject("error")?.optString("message") ?: "Le pipeline n'a pas pu démarrer"
                         trySend(PipeEvent.Failed(err))
                         webSocket.close(1000, null)
                         close()
@@ -90,7 +90,7 @@ class Ha(private val auth: Auth) {
                                     out?.optBoolean("continue_conversation", false) ?: false,
                                 ))
                             }
-                            "error" -> trySend(PipeEvent.Failed(data?.optString("message") ?: "Something went wrong"))
+                            "error" -> trySend(PipeEvent.Failed(data?.optString("message") ?: "Une erreur est survenue"))
                             "run-end" -> {
                                 webSocket.close(1000, null)
                                 close()
@@ -136,7 +136,7 @@ class Ha(private val auth: Auth) {
                             val msg = runCatching { JSONObject(text) }.getOrNull() ?: return
                             when (msg.optString("type")) {
                                 "auth_required" -> webSocket.send(JSONObject().put("type", "auth").put("access_token", token).toString())
-                                "auth_invalid" -> fail(webSocket, "Home Assistant rejected the sign-in")
+                                "auth_invalid" -> fail(webSocket, "Home Assistant a refusé la connexion")
                                 "auth_ok" -> {
                                     val run = JSONObject()
                                         .put("id", 1)
@@ -149,7 +149,7 @@ class Ha(private val auth: Auth) {
                                     webSocket.send(run.toString())
                                 }
                                 "result" -> if (!msg.optBoolean("success", true)) {
-                                    fail(webSocket, msg.optJSONObject("error")?.optString("message") ?: "speech to text failed to start")
+                                    fail(webSocket, msg.optJSONObject("error")?.optString("message") ?: "la transcription vocale n'a pas pu démarrer")
                                 }
                                 "event" -> {
                                     val ev = msg.optJSONObject("event") ?: return
@@ -158,7 +158,7 @@ class Ha(private val auth: Auth) {
                                         "run-start" -> {
                                             // Binary frames: the handler id byte, then audio; the id alone ends the stream.
                                             val h = data?.optJSONObject("runner_data")?.optInt("stt_binary_handler_id", -1) ?: -1
-                                            if (h < 0) return fail(webSocket, "no audio handler")
+                                            if (h < 0) return fail(webSocket, "aucun gestionnaire audio")
                                             val chunk = 32_000
                                             var i = 0
                                             while (i < bytes.size) {
@@ -173,8 +173,8 @@ class Ha(private val auth: Auth) {
                                             if (cont.isActive) cont.resumeWith(Result.success(said))
                                             webSocket.close(1000, null)
                                         }
-                                        "error" -> fail(webSocket, data?.optString("message") ?: "speech to text failed")
-                                        "run-end" -> fail(webSocket, "no transcript")
+                                        "error" -> fail(webSocket, data?.optString("message") ?: "la transcription vocale a échoué")
+                                        "run-end" -> fail(webSocket, "aucune transcription")
                                     }
                                 }
                             }
@@ -265,7 +265,7 @@ class Ha(private val auth: Auth) {
                             val msg = runCatching { JSONObject(text) }.getOrNull() ?: return
                             when (msg.optString("type")) {
                                 "auth_required" -> webSocket.send(JSONObject().put("type", "auth").put("access_token", token).toString())
-                                "auth_invalid" -> fail(webSocket, "Home Assistant rejected the sign-in")
+                                "auth_invalid" -> fail(webSocket, "Home Assistant a refusé la connexion")
                                 "auth_ok" -> webSocket.send(cmd.put("id", 1).toString())
                                 "result" -> {
                                     if (msg.optBoolean("success")) {
@@ -294,7 +294,7 @@ class Ha(private val auth: Auth) {
 
     /** A TTS clip for [message] in the pipeline's voice; HA renders it when the URL is fetched. */
     suspend fun ttsUrl(message: String): String = withContext(Dispatchers.IO) {
-        if (Setup.ttsEngine.isEmpty()) throw IOException("no reply voice set up")
+        if (Setup.ttsEngine.isEmpty()) throw IOException("aucune voix de réponse configurée")
         val base = auth.base()
         val token = auth.accessToken(base)
         val body = JSONObject()

@@ -115,7 +115,7 @@ object EdgeTab {
             background = bg
             elevation = dp(8).toFloat()
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            contentDescription = "${Setup.assistantName}: tap to open"
+            contentDescription = "${Setup.assistantName} : touche pour ouvrir"
         }
         fun arrange(isLeft: Boolean) {
             tab.removeAllViews()
@@ -239,7 +239,7 @@ object EdgeTab {
                     ringView.visibility = View.VISIBLE
                     val reply = s.messages.lastOrNull { !it.fromUser && it.text.isNotBlank() }
                     val line = reply?.let { speakable(it.text).lines().firstOrNull { l -> l.isNotBlank() }?.trim() }
-                    label.text = line ?: "Done. Tap to see it"
+                    label.text = line ?: "Terminé. Touche pour voir"
                     label.visibility = View.VISIBLE
                     runCatching { vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 40, 90, 40), -1)) }
                     pulse(tab)
@@ -251,9 +251,9 @@ object EdgeTab {
                 }
                 wasWorking = working
                 tab.contentDescription = when {
-                    working -> "${Setup.assistantName} is working. Tap to open"
-                    finished -> "${Setup.assistantName} answered. Tap to open"
-                    else -> "${Setup.assistantName}: tap to open"
+                    working -> "${Setup.assistantName} travaille. Touche pour ouvrir"
+                    finished -> "${Setup.assistantName} a répondu. Touche pour ouvrir"
+                    else -> "${Setup.assistantName} : touche pour ouvrir"
                 }
             }
         }
@@ -306,7 +306,7 @@ private object CloseTarget {
                 setStroke(dp(2), (onSurface and 0x00FFFFFF) or 0x40000000)
             }
             elevation = dp(6).toFloat()
-            contentDescription = "Drop here to close"
+            contentDescription = "Dépose ici pour fermer"
         }
         val p = WindowManager.LayoutParams(
             size, size,

@@ -38,23 +38,23 @@ object PhoneActions {
         val what = uri.path!!.trim('/')
         fun p(k: String) = uri.getQueryParameter(k)?.replace('+', ' ')?.trim()?.takeIf { it.isNotEmpty() }
         when (what) {
-            "alarm" -> alarm(context, p("time") ?: return Result(false, "No time for the alarm"), p("label"), p("days"))
-            "timer" -> timer(context, p("seconds")?.toIntOrNull() ?: return Result(false, "No length for the timer"), p("label"))
-            "alarms" -> start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS), "Opened alarms", leaves = true)
-            "timers" -> start(context, Intent(AlarmClock.ACTION_SHOW_TIMERS), "Opened timers", leaves = true)
-            "open" -> open(context, p("app") ?: return Result(false, "No app named"))
+            "alarm" -> alarm(context, p("time") ?: return Result(false, "Aucune heure pour l'alarme"), p("label"), p("days"))
+            "timer" -> timer(context, p("seconds")?.toIntOrNull() ?: return Result(false, "Aucune durée pour le minuteur"), p("label"))
+            "alarms" -> start(context, Intent(AlarmClock.ACTION_SHOW_ALARMS), "Alarmes ouvertes", leaves = true)
+            "timers" -> start(context, Intent(AlarmClock.ACTION_SHOW_TIMERS), "Minuteurs ouverts", leaves = true)
+            "open" -> open(context, p("app") ?: return Result(false, "Aucune application nommée"))
             "navigate" -> p("entity")?.let { navigateToEntity(context, it, p("mode")) }
                 ?: p("contact")?.let { navigateToContact(context, it, p("mode")) }
-                ?: navigate(context, p("to") ?: return Result(false, "No destination"), p("mode"))
-            "unlock" -> App.convo.confirmByUnlock(p("then") ?: return Result(false, "Nothing to confirm"))
-            else -> Result(false, "Unknown phone action: $what")
+                ?: navigate(context, p("to") ?: return Result(false, "Aucune destination"), p("mode"))
+            "unlock" -> App.convo.confirmByUnlock(p("then") ?: return Result(false, "Rien à confirmer"))
+            else -> Result(false, "Action inconnue sur le téléphone : $what")
         }
-    }.getOrElse { Result(false, "Couldn't do that on the phone (${it.message ?: it.javaClass.simpleName})") }
+    }.getOrElse { Result(false, "Impossible de le faire sur le téléphone (${it.message ?: it.javaClass.simpleName})") }
 
     private fun alarm(context: Context, time: String, label: String?, days: String?): Result {
-        val m = Regex("""^(\d{1,2}):(\d{2})$""").matchEntire(time) ?: return Result(false, "Bad alarm time: $time")
+        val m = Regex("""^(\d{1,2}):(\d{2})$""").matchEntire(time) ?: return Result(false, "Heure d'alarme invalide : $time")
         val (h, min) = m.destructured.toList().map { it.toInt() }
-        if (h > 23 || min > 59) return Result(false, "Bad alarm time: $time")
+        if (h > 23 || min > 59) return Result(false, "Heure d'alarme invalide : $time")
         val intent = Intent(AlarmClock.ACTION_SET_ALARM)
             .putExtra(AlarmClock.EXTRA_HOUR, h)
             .putExtra(AlarmClock.EXTRA_MINUTES, min)
@@ -63,16 +63,16 @@ object PhoneActions {
         val dayList = days?.split(',')?.mapNotNull { DAYS[it.trim().lowercase().take(3)] }.orEmpty()
         if (dayList.isNotEmpty()) intent.putExtra(AlarmClock.EXTRA_DAYS, ArrayList(dayList))
         val shown = "%d:%02d".format(h, min)
-        return start(context, intent, "Alarm set for $shown" + (label?.let { " ($it)" } ?: ""))
+        return start(context, intent, "Alarme réglée à $shown" + (label?.let { " ($it)" } ?: ""))
     }
 
     private fun timer(context: Context, seconds: Int, label: String?): Result {
-        if (seconds !in 1..86_400) return Result(false, "Bad timer length: $seconds s")
+        if (seconds !in 1..86_400) return Result(false, "Durée de minuteur invalide : $seconds s")
         val intent = Intent(AlarmClock.ACTION_SET_TIMER)
             .putExtra(AlarmClock.EXTRA_LENGTH, seconds)
             .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
         label?.let { intent.putExtra(AlarmClock.EXTRA_MESSAGE, it) }
-        return start(context, intent, "Timer started: ${length(seconds)}" + (label?.let { " ($it)" } ?: ""))
+        return start(context, intent, "Minuteur lancé : ${length(seconds)}" + (label?.let { " ($it)" } ?: ""))
     }
 
     /** Launcher apps matched on their label: exact, then starts-with, then contains (ignoring case and spaces). */
@@ -85,40 +85,40 @@ object PhoneActions {
         val hit = apps.firstOrNull { norm(it.first) == want }
             ?: apps.filter { norm(it.first).startsWith(want) }.minByOrNull { it.first.length }
             ?: apps.filter { norm(it.first).contains(want) }.minByOrNull { it.first.length }
-            ?: return Result(false, "No app called $name")
-        val launch = pm.getLaunchIntentForPackage(hit.second) ?: return Result(false, "${hit.first} can't be opened")
-        return start(context, launch, "Opened ${hit.first}", leaves = true)
+            ?: return Result(false, "Aucune application nommée $name")
+        val launch = pm.getLaunchIntentForPackage(hit.second) ?: return Result(false, "${hit.first} ne peut pas être ouverte")
+        return start(context, launch, "${hit.first} ouverte", leaves = true)
     }
 
     private fun navigate(context: Context, to: String, mode: String?): Result {
         val m = mode?.lowercase()?.take(1)?.takeIf { it in setOf("d", "w", "b", "l") } ?: "d"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${Uri.encode(to)}&mode=$m"))
             .setPackage("com.google.android.apps.maps")
-        return start(context, intent, "Directions to $to", leaves = true)
+        return start(context, intent, "Itinéraire vers $to", leaves = true)
     }
 
     /** A Home Assistant person, device tracker or zone, by its latitude/longitude now (so a moving person works). */
     private suspend fun navigateToEntity(context: Context, entity: String, mode: String?): Result {
-        if (!Regex("""^(person|zone|device_tracker)\.[a-z0-9_]+$""").matches(entity)) return Result(false, "Can't navigate to $entity")
+        if (!Regex("""^(person|zone|device_tracker)\.[a-z0-9_]+$""").matches(entity)) return Result(false, "Navigation impossible vers $entity")
         val state = JSONObject(String(App.ha.get("/api/states/$entity")))
         val attrs = state.getJSONObject("attributes")
         val name = attrs.optString("friendly_name").ifEmpty { entity }
-        if (!attrs.has("latitude") || !attrs.has("longitude")) return Result(false, "Home Assistant has no location for $name")
+        if (!attrs.has("latitude") || !attrs.has("longitude")) return Result(false, "Home Assistant n'a aucune position pour $name")
         val at = "${attrs.getDouble("latitude")},${attrs.getDouble("longitude")}"
-        return navigate(context, at, mode).let { r -> if (r.ok) Result(true, "Directions to $name", true) else r }
+        return navigate(context, at, mode).let { r -> if (r.ok) Result(true, "Itinéraire vers $name", true) else r }
     }
 
     /** Names separated by |, tried in order; within a name, an exact display name beats a partial one. */
     private fun navigateToContact(context: Context, names: String, mode: String?): Result {
         if (context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            return Result(false, "Allow Contacts in the Assist app to get directions to people")
+            return Result(false, "Autorise les contacts dans l'application Assist pour obtenir un itinéraire vers une personne")
         }
         val tried = names.split('|').map { it.trim() }.filter { it.isNotEmpty() }
         for (name in tried) {
             val found = contactAddress(context, name) ?: continue
-            return navigate(context, found.second, mode).let { r -> if (r.ok) Result(true, "Directions to ${found.first}", true) else r }
+            return navigate(context, found.second, mode).let { r -> if (r.ok) Result(true, "Itinéraire vers ${found.first}", true) else r }
         }
-        return Result(false, "No address in contacts for ${tried.joinToString(" or ")}")
+        return Result(false, "Aucune adresse dans les contacts pour ${tried.joinToString(" ou ")}")
     }
 
     private fun contactAddress(context: Context, name: String): Pair<String, String>? {
@@ -139,7 +139,7 @@ object PhoneActions {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Result(true, done, leaves)
     } catch (e: ActivityNotFoundException) {
-        Result(false, "No app on the phone can do that")
+        Result(false, "Aucune application du téléphone ne peut faire ça")
     }
 
     private fun length(s: Int) = listOfNotNull(

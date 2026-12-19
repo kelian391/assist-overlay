@@ -122,9 +122,9 @@ private fun CameraCard(name: String, entity: String) {
     ) {
         image?.let { Image(it, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) }
         if (image == null && !failed) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-        if (failed && image == null) Text("Couldn't load $name", style = MaterialTheme.typography.bodySmall)
+        if (failed && image == null) Text("Impossible de charger $name", style = MaterialTheme.typography.bodySmall)
         Text(
-            "$name · tap to refresh",
+            "$name · touche pour actualiser",
             style = MaterialTheme.typography.labelMedium,
             color = Color.White,
             modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
@@ -161,7 +161,7 @@ private fun StateCard(name: String, entity: String) {
     Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
         val d = data
         if (d == null) {
-            Text(if (failed) "Couldn't load $name" else "Loading $name…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
+            Text(if (failed) "Impossible de charger $name" else "Chargement de $name…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
             return@Surface
         }
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -203,10 +203,10 @@ private suspend fun loadCard(name: String, entity: String): CardData {
     if (entity.startsWith("weather.")) {
         val unit = attrs.optString("temperature_unit", "°C")
         val bits = listOfNotNull(
-            attrs.optDouble("humidity").takeIf { !it.isNaN() }?.let { "humidity ${it.toInt()}%" },
-            attrs.optDouble("wind_speed").takeIf { !it.isNaN() }?.let { "wind ${it.toInt()} ${attrs.optString("wind_speed_unit", "km/h")}" },
+            attrs.optDouble("humidity").takeIf { !it.isNaN() }?.let { "humidité ${it.toInt()} %" },
+            attrs.optDouble("wind_speed").takeIf { !it.isNaN() }?.let { "vent ${it.toInt()} ${attrs.optString("wind_speed_unit", "km/h")}" },
         )
-        return CardData(title, "${attrs.optDouble("temperature").let { if (it.isNaN()) "" else "${it.toInt()}$unit " }}${state.replace('-', ' ').replace("partlycloudy", "partly cloudy")}", bits.joinToString(", "), emptyList())
+        return CardData(title, "${attrs.optDouble("temperature").let { if (it.isNaN()) "" else "${it.toInt()}$unit " }}${state.replace('-', ' ').replace("partlycloudy", "partiellement nuageux")}", bits.joinToString(", "), emptyList())
     }
     val unit = attrs.optString("unit_of_measurement")
     val since = Instant.now().minus(3, ChronoUnit.HOURS).toString()

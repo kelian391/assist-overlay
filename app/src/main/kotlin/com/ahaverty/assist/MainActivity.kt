@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
                     when (screen) {
                         "login" -> LoginScreen(onDone = { ok ->
                             screen = "setup"
-                            if (ok) Toast.makeText(this, "Signed in to Home Assistant", Toast.LENGTH_SHORT).show()
+                            if (ok) Toast.makeText(this, "Connecté à Home Assistant", Toast.LENGTH_SHORT).show()
                         })
                         "try" -> Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.BottomCenter) {
                             AssistPanel(
@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
 
     private fun installUpdate() {
         if (!packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "Allow Assist to install updates, then tap the update again.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Autorise Assist à installer des mises à jour, puis touche à nouveau la mise à jour.", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
             return
         }
@@ -142,52 +142,52 @@ class MainActivity : ComponentActivity() {
         ) {
             Text("Assist", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Long-press the power button to talk to your Home Assistant voice assistant over any app.",
+                "Appuie longuement sur le bouton latéral pour parler à ton assistant vocal Home Assistant, par-dessus n'importe quelle application.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text("Home Assistant", style = MaterialTheme.typography.titleMedium)
-            SettingField("remote_url", "Address from anywhere", "https://example.ui.nabu.casa")
-            SettingField("home_url", "Address at home (optional, tried first)", "http://192.168.1.10:8123")
-            Step("Sign in to Home Assistant", loggedIn) {
-                if (loggedIn) TextButton(onClick = { App.auth.signOut(); refresh++ }) { Text("Sign out") }
-                else Button(onClick = onLogin, enabled = Setup.configured) { Text("Sign in") }
+            SettingField("remote_url", "Adresse depuis n'importe où", "https://example.ui.nabu.casa")
+            SettingField("home_url", "Adresse à la maison (facultative, essayée en premier)", "http://192.168.1.10:8123")
+            Step("Se connecter à Home Assistant", loggedIn) {
+                if (loggedIn) TextButton(onClick = { App.auth.signOut(); refresh++ }) { Text("Se déconnecter") }
+                else Button(onClick = onLogin, enabled = Setup.configured) { Text("Se connecter") }
             }
             if (loggedIn) PipelinePicker()
-            SettingField("assistant_name", "Assistant's name", "Assistant")
-            SettingField("user_name", "Your name (for the greeting)", "")
-            Step("Microphone and notifications", mic && notif) {
+            SettingField("assistant_name", "Nom de l'assistant", "Assistant")
+            SettingField("user_name", "Ton prénom (pour l'accueil)", "")
+            Step("Micro et notifications", mic && notif) {
                 if (!(mic && notif)) Button(onClick = {
                     permissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS))
-                }) { Text("Allow") }
+                }) { Text("Autoriser") }
             }
             val contacts = checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
-            Step("Contacts (directions to people)", contacts) {
-                if (!contacts) Button(onClick = { permissions.launch(arrayOf(Manifest.permission.READ_CONTACTS)) }) { Text("Allow") }
+            Step("Contacts (itinéraires vers des personnes)", contacts) {
+                if (!contacts) Button(onClick = { permissions.launch(arrayOf(Manifest.permission.READ_CONTACTS)) }) { Text("Autoriser") }
             }
-            Step("Default digital assistant", isAssistant) {
+            Step("Assistant numérique par défaut", isAssistant) {
                 OutlinedButton(onClick = {
                     runCatching { startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
                         .onFailure { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
-                }) { Text(if (isAssistant) "Change" else "Set") }
+                }) { Text(if (isAssistant) "Modifier" else "Définir") }
             }
             if (!isAssistant) {
                 Text(
-                    "In that screen pick \"Digital assistant app\", then Assist. On Samsung also check Settings > Advanced features > Side button: Press and hold = Wake Digital assistant.",
+                    "Dans cet écran, choisis « Application d'assistance numérique », puis Assist. Sur Samsung, vérifie aussi Paramètres > Fonctions avancées > Touche latérale : Appui prolongé = Réveiller l'assistant numérique (les libellés varient selon la version).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             SpeechPicker()
-            Toggle("Chime and buzz when listening", App.convo.feedback.enabled) {
+            Toggle("Son et vibration à l'écoute", App.convo.feedback.enabled) {
                 App.convo.feedback.enabled = it
                 if (it) App.convo.feedback.listening()
                 refresh++
             }
-            Toggle("Talk over a spoken reply to interrupt it", App.convo.bargeInEnabled) { App.convo.bargeInEnabled = it; refresh++ }
+            Toggle("Parler par-dessus une réponse vocale pour l'interrompre", App.convo.bargeInEnabled) { App.convo.bargeInEnabled = it; refresh++ }
             Text(
-                "Questions about \"this\" or \"this page\" send the screen's text along. That needs " +
-                    "Settings > Apps > Default apps > Digital assistant app > Use text from screen.",
+                "Les questions sur « ceci » ou « cette page » envoient le texte de l'écran. Cela nécessite " +
+                    "Paramètres > Applications > Applications par défaut > Application d'assistance numérique > Utiliser le texte à l'écran.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -201,15 +201,15 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = {
-                    update = "checking…"
+                    update = "vérification…"
                     scope.launch {
-                        val a = runCatching { Updater.check(this@MainActivity) }.getOrElse { update = "couldn't reach GitHub"; return@launch }
-                        if (a == null) update = "up to date" else { update = "${a.versionName} available"; installUpdate() }
+                        val a = runCatching { Updater.check(this@MainActivity) }.getOrElse { update = "GitHub injoignable"; return@launch }
+                        if (a == null) update = "à jour" else { update = "${a.versionName} disponible"; installUpdate() }
                     }
-                }) { Text("Check for update") }
+                }) { Text("Rechercher une mise à jour") }
             }
             Spacer(Modifier.size(4.dp))
-            Button(onClick = onTry, enabled = loggedIn, modifier = Modifier.fillMaxWidth()) { Text("Try it here") }
+            Button(onClick = onTry, enabled = loggedIn, modifier = Modifier.fillMaxWidth()) { Text("Essayer ici") }
         }
     }
 
@@ -220,17 +220,17 @@ class MainActivity : ComponentActivity() {
         val progress = remember { androidx.compose.runtime.mutableStateMapOf<Whisper.Model, Float>() }
         var error by remember { mutableStateOf<String?>(null) }
         val scope = rememberCoroutineScope()
-        Text("Speech recognition", style = MaterialTheme.typography.titleMedium)
+        Text("Reconnaissance vocale", style = MaterialTheme.typography.titleMedium)
         val options = listOf(
-            Triple("google", "Google", "Live words, fastest. ${Speech.recognizerLabel(this@MainActivity)}"),
-            Triple("ha", "Home Assistant", "Most accurate. The recording goes to the pipeline's speech to text (set it to OpenAI, gpt-4o-transcribe, and put your accent and words in its prompt). Google still shows live words."),
+            Triple("google", "Google", "Mots en direct, le plus rapide. ${Speech.recognizerLabel(this@MainActivity)}"),
+            Triple("ha", "Home Assistant", "Le plus précis. L'enregistrement part vers la transcription vocale du pipeline (par exemple Whisper en français). Google affiche toujours les mots en direct."),
         ) +
             Whisper.Model.entries.map { m ->
                 val key = "small"
                 val state = when {
-                    Whisper.ready(this@MainActivity, m) -> "On the phone, more accurate. " + (getSharedPreferences("ui", MODE_PRIVATE).getString("whisper_last_${m.name}", null) ?: "")
-                    progress[m] != null -> "Downloading ${(progress[m]!! * 100).toInt()}%…"
-                    else -> "${m.mb} MB download, best on Wi-Fi."
+                    Whisper.ready(this@MainActivity, m) -> "Sur le téléphone, plus précis. " + (getSharedPreferences("ui", MODE_PRIVATE).getString("whisper_last_${m.name}", null) ?: "")
+                    progress[m] != null -> "Téléchargement ${(progress[m]!! * 100).toInt()} %…"
+                    else -> "Téléchargement de ${m.mb} Mo, de préférence en Wi-Fi."
                 }
                 Triple(key, m.label, state)
             }
@@ -246,7 +246,7 @@ class MainActivity : ComponentActivity() {
                         scope.launch {
                             runCatching { Whisper.download(this@MainActivity, m) { progress[m] = it } }
                                 .onSuccess { App.convo.sttEngine = key; engine = key }
-                                .onFailure { error = "Download failed: ${it.message}" }
+                                .onFailure { error = "Échec du téléchargement : ${it.message}" }
                             progress.remove(m)
                         }
                     } else {
@@ -264,7 +264,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-        if (engine == "small") SettingField("whisper_words", "Words Whisper should know", "Names, places, brands")
+        if (engine == "small") SettingField("whisper_words", "Mots que Whisper doit connaître", "Noms, lieux, marques")
     }
 
     /** A text setting saved as you type (see [Setup]). */
@@ -288,12 +288,12 @@ class MainActivity : ComponentActivity() {
         var error by remember { mutableStateOf<String?>(null) }
         var chosen by remember { mutableStateOf(Setup.pipelineId) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
-            runCatching { App.ha.pipelines() }.onSuccess { pipelines = it }.onFailure { error = "Couldn't list pipelines: ${it.message}" }
+            runCatching { App.ha.pipelines() }.onSuccess { pipelines = it }.onFailure { error = "Impossible de lister les pipelines : ${it.message}" }
         }
-        Text("Voice assistant", style = MaterialTheme.typography.titleMedium)
+        Text("Assistant vocal", style = MaterialTheme.typography.titleMedium)
         val list = pipelines
         if (list == null) {
-            Text(error ?: Setup.get("pipeline_name").ifEmpty { "Loading…" }, style = MaterialTheme.typography.bodySmall,
+            Text(error ?: Setup.get("pipeline_name").ifEmpty { "Chargement…" }, style = MaterialTheme.typography.bodySmall,
                 color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             return
         }
@@ -351,7 +351,7 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
                 TextButton(onClick = { onDone(false) }) { Text("Cancel") }
-                Text(error ?: (base ?: "Finding Home Assistant…"), style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                Text(error ?: (base ?: "Recherche de Home Assistant…"), style = MaterialTheme.typography.bodySmall, maxLines = 1)
             }
             val url = base ?: return@Column
             AndroidView(
@@ -367,13 +367,13 @@ class MainActivity : ComponentActivity() {
                                 if (!u.toString().startsWith(Config.REDIRECT_URI)) return false
                                 val code = u.getQueryParameter("code")
                                 if (code == null) {
-                                    error = "Sign-in was cancelled"
+                                    error = "Connexion annulée"
                                     return true
                                 }
                                 scope.launch {
                                     runCatching { App.auth.exchangeCode(url, code) }
                                         .onSuccess { onDone(true) }
-                                        .onFailure { error = "Sign-in failed: ${it.message}" }
+                                        .onFailure { error = "Échec de la connexion : ${it.message}" }
                                 }
                                 return true
                             }

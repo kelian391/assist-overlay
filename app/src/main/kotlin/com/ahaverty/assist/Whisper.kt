@@ -68,7 +68,7 @@ object Whisper {
         loaded = null
         val t = SystemClock.elapsedRealtime()
         val ctx = nativeInit(file(context, m).path)
-        if (ctx == 0L) throw IOException("couldn't load ${m.label}")
+        if (ctx == 0L) throw IOException("chargement impossible de ${m.label}")
         Log.i(TAG, "${m.label} loaded in ${SystemClock.elapsedRealtime() - t} ms")
         loaded = m to ctx
         return ctx
@@ -88,7 +88,7 @@ object Whisper {
         val ms = SystemClock.elapsedRealtime() - t
         Log.i(TAG, "${m.label}: ${samples.size / RATE.toFloat()} s audio in $ms ms: \"$raw\"")
         context.getSharedPreferences("ui", Context.MODE_PRIVATE).edit()
-            .putString("whisper_last_${m.name}", "last: %.1f s to transcribe %.1f s of speech".format(ms / 1000f, samples.size / RATE.toFloat()))
+            .putString("whisper_last_${m.name}", "dernier : %.1f s pour transcrire %.1f s de parole".format(ms / 1000f, samples.size / RATE.toFloat()))
             .apply()
         clean(raw)
     }
@@ -110,7 +110,7 @@ object Whisper {
         val part = File(dest.path + ".part")
         App.auth.http.newBuilder().readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).build()
             .newCall(Request.Builder().url("$BASE/${m.file}").build()).execute().use { r ->
-                if (!r.isSuccessful) throw IOException("download failed (${r.code})")
+                if (!r.isSuccessful) throw IOException("échec du téléchargement (${r.code})")
                 val body = r.body!!
                 val total = body.contentLength().coerceAtLeast(1)
                 var done = 0L
@@ -132,7 +132,7 @@ object Whisper {
                     }
                 }
             }
-        if (!part.renameTo(dest)) throw IOException("couldn't save ${m.label}")
+        if (!part.renameTo(dest)) throw IOException("enregistrement impossible de ${m.label}")
     }
 
     /** Times every .bin model in the models folder on a clip (16 kHz mono 16-bit WAV); one line each. */

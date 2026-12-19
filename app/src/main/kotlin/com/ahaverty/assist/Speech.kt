@@ -89,16 +89,16 @@ class Speech(
                 if (lastPartial.isNotBlank()) return finish(lastPartial, null)
                 finish(null, when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone permission is off. Open the Assist app to allow it."
-                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Speech recognition needs a connection."
-                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "The microphone is busy. Try again."
-                    else -> "Couldn't listen (error $error). Try again."
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "L'autorisation du micro est désactivée. Ouvre l'application Assist pour l'activer."
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "La reconnaissance vocale nécessite une connexion."
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Le micro est occupé. Réessaie."
+                    else -> "Impossible d'écouter (erreur $error). Réessaie."
                 })
             }
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IE")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500L)
@@ -158,7 +158,7 @@ class Speech(
         }
 
         fun recognizerLabel(context: Context): String {
-            val c = recognizerComponent(context) ?: return "none found"
+            val c = recognizerComponent(context) ?: return "aucun trouvé"
             return runCatching {
                 context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(c.packageName, 0)).toString()
             }.getOrDefault(c.packageName)

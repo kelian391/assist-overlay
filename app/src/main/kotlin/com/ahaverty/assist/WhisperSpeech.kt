@@ -150,11 +150,11 @@ class WhisperSpeech(
         val rec = try {
             AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, RATE))
         } catch (e: Exception) {
-            return finish(null, "Couldn't open the microphone.")
+            return finish(null, "Impossible d'ouvrir le micro.")
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             rec.release()
-            return finish(null, "Couldn't open the microphone.")
+            return finish(null, "Impossible d'ouvrir le micro.")
         }
         recording = true
         startPreviewSegment()
@@ -469,7 +469,7 @@ class WhisperSpeech(
         r.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IE")
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
                 .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)

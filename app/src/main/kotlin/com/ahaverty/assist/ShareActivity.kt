@@ -21,13 +21,13 @@ class ShareActivity : ComponentActivity() {
         if (intent.type?.startsWith("image/") == true) return sharePhotos()
         val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
         if (text.isEmpty()) {
-            Toast.makeText(this, "Only text, links and photos can be shared to Assist.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Seuls les textes, liens et photos peuvent être partagés vers Assist.", Toast.LENGTH_LONG).show()
             return finish()
         }
         val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim().orEmpty()
         val from = referrer?.host?.let { pkg ->
             runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
-        } ?: "another app"
+        } ?: "une autre application"
         App.convo.share(if (subject.isNotEmpty()) "$from ($subject)" else from, if (subject.isNotEmpty()) "$subject\n$text" else text)
         open()
     }

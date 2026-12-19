@@ -26,7 +26,7 @@ import org.json.JSONObject
  * own installer (one confirmation, signature must match).
  */
 object Updater {
-    private const val BASE = "https://github.com/ahaverty/assist-overlay/releases/latest/download"
+    private const val BASE = "https://github.com/kelian391/assist-overlay/releases/latest/download"
     private const val TAG = "AssistUpdate"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -59,12 +59,12 @@ object Updater {
             context, 2, Intent(context, MainActivity::class.java).setAction(ACTION_INSTALL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val body = a.notes.ifBlank { "Tap to install." }
+        val body = a.notes.ifBlank { "Touche pour installer." }
         val n = Notification.Builder(context, Config.CHANNEL_REOPEN)
             .setSmallIcon(R.drawable.ic_launcher_fg)
-            .setContentTitle("Assist ${a.versionName} is ready")
+            .setContentTitle("Assist ${a.versionName} est prêt")
             .setContentText(body)
-            .setStyle(Notification.BigTextStyle().bigText("$body\nTap to install."))
+            .setStyle(Notification.BigTextStyle().bigText("$body\nTouche pour installer."))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()
@@ -75,9 +75,9 @@ object Updater {
     fun install(activity: Activity, say: (String) -> Unit) {
         scope.launch {
             try {
-                withContext(Dispatchers.Main) { say("Downloading the update…") }
+                withContext(Dispatchers.Main) { say("Téléchargement de la mise à jour…") }
                 val bytes = App.auth.http.newCall(Request.Builder().url("$BASE/assist.apk").build()).execute().use { r ->
-                    if (!r.isSuccessful) error("download failed (${r.code})")
+                    if (!r.isSuccessful) error("échec du téléchargement (${r.code})")
                     r.body!!.bytes()
                 }
                 val installer = activity.packageManager.packageInstaller
@@ -92,10 +92,10 @@ object Updater {
                     )
                     s.commit(status.intentSender)
                 }
-                withContext(Dispatchers.Main) { say("Installing… confirm on the next screen.") }
+                withContext(Dispatchers.Main) { say("Installation… confirme sur l'écran suivant.") }
             } catch (e: Exception) {
                 Log.w(TAG, "install failed", e)
-                withContext(Dispatchers.Main) { say("Update failed: ${e.message}") }
+                withContext(Dispatchers.Main) { say("Échec de la mise à jour : ${e.message}") }
             }
         }
     }
