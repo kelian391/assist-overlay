@@ -99,7 +99,7 @@ class AssistSession(context: Context) :
                         if (App.convo.tuck(left)) {
                             hide()
                         } else {
-                            Toast.makeText(context, "Allow Assist to display over other apps, then tuck it again", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Autorise Assist à s'afficher par-dessus les autres applications, puis replie-le à nouveau", Toast.LENGTH_LONG).show()
                             EdgeTab.askPermission(context)
                             hide()
                         }
@@ -124,7 +124,7 @@ class AssistSession(context: Context) :
                         runCatching {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             hide()
-                        }.onFailure { Toast.makeText(context, "Couldn't open the link", Toast.LENGTH_SHORT).show() }
+                        }.onFailure { Toast.makeText(context, "Impossible d'ouvrir le lien", Toast.LENGTH_SHORT).show() }
                     },
                 )
             }
@@ -157,7 +157,7 @@ class AssistSession(context: Context) :
             context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
         }.getOrDefault(pkg)
         val lines = LinkedHashSet<String>()
-        state.assistContent?.webUri?.let { lines += "Address: $it" }
+        state.assistContent?.webUri?.let { lines += "Adresse : $it" }
         for (i in 0 until structure.windowNodeCount) collect(structure.getWindowNodeAt(i).rootViewNode, lines)
         Log.i("AssistScreen", "screen text: $label, ${lines.size} lines")
         App.convo.setScreen(label, lines.joinToString("\n").take(8000))
